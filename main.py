@@ -153,7 +153,10 @@ def travel(caravan, event_system):
             f"{i + 1}. {route.name} (Length: {route.length}, Danger Level: {route.danger_level}, Rewards: {route.rewards})"
         )
 
-    choice = int(input("Select a route: ").strip()) - 1
+    try:
+        choice = int(input("Select a route: ").strip()) - 1
+    except ValueError:
+        choice = -1
 
     if 0 <= choice < len(routes):
         selected_route = routes[choice]
@@ -189,6 +192,7 @@ def save_game(player, caravan):
         'player': {
             'goods': player.goods,
             'currencies': player.currencies,
+            'foreign_currencies': player.foreign_currencies,
         },
         'caravan': {
             'resources': {
@@ -221,7 +225,10 @@ def load_game(player, caravan):
             game_state = json.load(f)
 
         player.goods = game_state['player']['goods']
-        player.currencies = game_state['player']['currencies']
+        # Gold Coins live in the caravan's resources, restored below.
+        # Older saves have no foreign currencies.
+        player.foreign_currencies = game_state['player'].get(
+            'foreign_currencies', {'Dinars': 0, 'Drachms': 0})
 
         caravan.resources.food = game_state['caravan']['resources']['food']
         caravan.resources.water = game_state['caravan']['resources']['water']
@@ -265,6 +272,7 @@ def main():
         if choice == "1":
             travel(caravan, event_system)
         elif choice == "2":
+            print("Markets: " + ", ".join(markets))
             market_name = input("Enter the market you want to visit: ").strip()
             visit_market(player, market_name)
         elif choice == "3":
